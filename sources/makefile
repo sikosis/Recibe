@@ -126,3 +126,45 @@ DRIVER_PATH =
 
 ## include the makefile-engine
 include $(BUILDHOME)/etc/makefile-engine
+
+# Build an installable Haiku package while preserving the executable's
+# resources and filesystem attributes. Recibe's version convention renders
+# app_version 1/2/6 as 1.26, matching the About window.
+PACKAGE_VERSION ?= $(shell awk '/^[[:space:]]*major[[:space:]]*=/ { gsub(/,/, "", $$3); major = $$3 } /^[[:space:]]*middle[[:space:]]*=/ { gsub(/,/, "", $$3); middle = $$3 } /^[[:space:]]*minor[[:space:]]*=/ { gsub(/,/, "", $$3); minor = $$3 } END { if (major != "" && middle != "" && minor != "") printf "%s.%s%s", major, middle, minor }' Recibe.rdef)
+PACKAGE_REVISION ?= 1
+PACKAGE_ARCH ?= $(shell getarch)
+HPKG_OUTPUT_DIR ?= $(abspath ../dist)
+
+.PHONY: hpkg
+hpkg: $(TARGET) ../packaging/PackageInfo.in LICENSE
+	@set -eu; \
+	command -v package >/dev/null 2>&1 || { echo "Haiku's package command was not found." >&2; exit 1; }; \
+	test -n "$(PACKAGE_VERSION)" || { echo "Cannot read the Recibe version from Recibe.rdef." >&2; exit 1; }; \
+	test -n "$(PACKAGE_ARCH)" || { echo "Cannot determine the package architecture with getarch." >&2; exit 1; }; \
+	case "$(PACKAGE_REVISION)" in \
+		''|0*|*[!0-9]*) echo "PACKAGE_REVISION must be a positive integer." >&2; exit 1 ;; \
+	esac; \
+	mkdir -p "$(HPKG_OUTPUT_DIR)"; \
+	package_name="recibe-$(PACKAGE_VERSION)-$(PACKAGE_REVISION)-$(PACKAGE_ARCH).hpkg"; \
+	output="$(HPKG_OUTPUT_DIR)/$$package_name"; \
+	if [ -e "$$output" ]; then \
+		echo "Package already exists: $$output. Set PACKAGE_REVISION to a new revision." >&2; \
+		exit 1; \
+	fi; \
+	stage=$$(mktemp -d "$${TMPDIR:-/tmp}/recibe-package.XXXXXX"); \
+	trap 'result=$$?; rm -rf "$$stage"; exit $$result' EXIT; \
+	trap 'exit 1' HUP INT TERM; \
+	root="$$stage/root"; \
+	mkdir -p "$$root/apps" "$$root/data/deskbar/menu/Applications" "$$root/data/licenses"; \
+	copyattr --data -- "$(TARGET)" "$$root/apps/Recibe"; \
+	mimeset -f "$$root/apps/Recibe"; \
+	ln -s ../../../../apps/Recibe "$$root/data/deskbar/menu/Applications/Recibe"; \
+	cp LICENSE "$$root/data/licenses/MIT"; \
+	sed -e 's/@VERSION@/$(PACKAGE_VERSION)/g' \
+		-e 's/@REVISION@/$(PACKAGE_REVISION)/g' \
+		-e 's/@ARCH@/$(PACKAGE_ARCH)/g' \
+		../packaging/PackageInfo.in > "$$root/.PackageInfo"; \
+	package create -C "$$root" "$$stage/$$package_name"; \
+	mv "$$stage/$$package_name" "$$output"; \
+	test -f "$$output"; \
+	echo "Created $$output"

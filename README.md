@@ -84,6 +84,29 @@ Since the original ca61659 codebase, we have made these updates:
 
 ---
 
+## Building
+
+On Haiku, build Recibe from the repository root:
+
+```sh
+make
+```
+
+Create an installable package with:
+
+```sh
+make hpkg
+```
+
+The package is written to `dist/recibe-1.26-1-<architecture>.hpkg`. Set a new
+revision when rebuilding an already packaged version, for example:
+
+```sh
+make hpkg PACKAGE_REVISION=2
+```
+
+---
+
 ## TODO
 
 > [!WARNING]

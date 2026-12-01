@@ -1,0 +1,24 @@
+name recibe
+version @VERSION@-@REVISION@
+architecture @ARCH@
+summary "Native recipe manager for Haiku"
+description "Recibe is a native Haiku application for organising, searching, editing, printing and exporting recipes."
+vendor "Sikosis"
+packager "Sikosis"
+copyrights {
+	"Copyright 2007 DarkWyrm"
+	"Copyright 2026 Sikosis"
+}
+licenses {
+	"MIT"
+}
+provides {
+	recibe = @VERSION@
+	app:Recibe = @VERSION@
+}
+requires {
+	haiku
+}
+urls {
+	"https://github.com/sikosis/Recibe"
+}
