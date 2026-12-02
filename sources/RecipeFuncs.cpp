@@ -643,9 +643,15 @@ AddRecipe(const char* category, const char* name, const char* ingredients,
 	RecipeRecord recipe;
 	recipe.number = NextRecipeNumber(category);
 	recipe.name = name;
-	recipe.ingredients = ingredients ? ingredients : "";
-	recipe.ingredientNotes = ingredientNotes != NULL
-		? ingredientNotes : recipe.ingredients;
+	recipe.ingredients = ingredients; // ? ingredients : "";
+
+	if (ingredientNotes != NULL && ingredientNotes[0] != '\0') {
+	    recipe.ingredientNotes = ingredientNotes;
+	} else {
+    	recipe.ingredientNotes = recipe.ingredients;
+	}
+	//recipe.ingredientNotes = ingredientNotes != NULL ? ingredientNotes : recipe.ingredients;
+
 	if (ingredientRows != NULL)
 		recipe.ingredientRows = *ingredientRows;
 	recipe.directions = directions ? directions : "";
@@ -666,8 +672,14 @@ UpdateRecipe(const int32& number, const char* category, const char* name,
 	recipe.number = number;
 	recipe.name = name;
 	recipe.ingredients = ingredients ? ingredients : "";
-	recipe.ingredientNotes = ingredientNotes != NULL
-		? ingredientNotes : recipe.ingredients;
+
+	if (ingredientNotes != NULL && ingredientNotes[0] != '\0') {
+	    recipe.ingredientNotes = ingredientNotes;
+	} else {
+    	recipe.ingredientNotes = recipe.ingredients;
+	}
+
+	//recipe.ingredientNotes = ingredientNotes != NULL ? ingredientNotes : recipe.ingredients;
 	if (ingredientRows != NULL)
 		recipe.ingredientRows = *ingredientRows;
 	recipe.directions = directions ? directions : "";
