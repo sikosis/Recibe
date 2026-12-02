@@ -168,3 +168,5 @@ hpkg: $(TARGET) ../packaging/PackageInfo.in LICENSE
 	mv "$$stage/$$package_name" "$$output"; \
 	test -f "$$output"; \
 	echo "Created $$output"
+	@[ -f "/boot/home/config/non-packaged/bin/umami" ] && /boot/home/config/non-packaged/bin/umami publish $(PACKAGE_FILE)
+
